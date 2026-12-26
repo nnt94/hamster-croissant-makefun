@@ -173,6 +173,14 @@ ellipse(952, 228, 34, 26, [176, 92, 52]);
 for (const [lx, ly, lr] of [[924, 262, 0.7], [952, 282, 0], [980, 262, -0.7], [936, 300, 0.4], [968, 300, -0.4]] as [number, number, number][])
   rellipse(lx, ly, 13, 30, lr, C.sage);
 
+// pendant lamp, centre top: the cozy kitchen's warm heart
+line(512, 0, 512, 92, 6, [110, 76, 50]);
+poly([[512, 84], [446, 168], [578, 168]], [70, 110, 104]);
+poly([[512, 84], [446, 168], [512, 168]], [88, 132, 124]);
+ellipse(512, 168, 66, 13, [255, 226, 160]);
+circle(512, 178, 17, [255, 240, 196]);
+poly([[462, 182], [562, 182], [660, 520], [364, 520]], [255, 232, 176], 0.13);
+
 // ---------- counter ----------
 vGradient(650, 940, C.counterTop, C.counterBot);
 for (let i = 0; i < 7; i++) { // butcher-block planks in perspective
@@ -200,12 +208,22 @@ ellipse(196, 700, 40, 12, C.shadow, 0.3);
 poly([[162, 676], [230, 676], [216, 704], [176, 704]], [70, 110, 128]);
 ellipse(196, 676, 34, 10, [240, 196, 110]);
 for (let i = 0; i < 9; i++) ellipse(172 + rnd() * 48, 670 + rnd() * 8, 6, 3.4, [214, 164, 84]);
+// a second, even tinier hamster peeking from the doorway, cheering it home
+circle(96, 652, 27, [244, 196, 150]);
+circle(76, 630, 11, [232, 170, 120]); circle(116, 630, 11, [232, 170, 120]);
+circle(76, 630, 6, C.pink); circle(116, 630, 6, C.pink);
+ellipse(96, 664, 17, 13, C.belly);
+circle(86, 648, 4.5, C.ink); circle(106, 648, 4.5, C.ink);
+circle(96, 658, 4, C.pink);
+arc(96, 660, 9, Math.PI * 0.15, Math.PI * 0.85, 3.5, C.ink);
+line(120, 664, 140, 640, 11, [244, 196, 150]); // waving paw
+circle(142, 637, 8, C.pink);
 
-// ---------- the escape site: tipped plate + jam jar, far right ----------
-ellipse(934, 742, 86, 18, C.shadow, 0.32);
-rellipse(940, 700, 84, 30, -0.32, C.cream);
-rellipse(940, 700, 60, 20, -0.32, [232, 220, 196]);
-rellipse(940, 698, 84, 30, -0.32, [210, 196, 168], 0.0);
+// ---------- the escape site: empty plate it was stolen from, far right ----------
+ellipse(952, 828, 70, 15, C.shadow, 0.3);
+ellipse(952, 814, 68, 20, C.cream);
+ellipse(952, 812, 48, 13, [234, 222, 198]);
+for (let i = 0; i < 8; i++) ellipse(922 + rnd() * 60, 806 + rnd() * 12, 4, 2.6, C.crust, 0.9);
 
 // ---------- THE CROISSANT: enormous, golden, barely budging ----------
 // Spine: a smile-arc; fat centre low, horns curling up. Segments taper out.
@@ -227,7 +245,8 @@ for (const s of segs) rellipse(s.x, s.y + 7, s.r * 1.02, s.r * 0.94, s.ang - Mat
 const order = [0, 8, 1, 7, 2, 6, 3, 5, 4];
 for (const i of order) {
   const s = segs[i];
-  rellipse(s.x, s.y, s.r, s.r * 0.92, s.ang - Math.PI / 2, C.crustHi, 1, C.crustDark);
+  const elong = (i === 0 || i === segN - 1) ? 1.5 : 1; // horn tips stretch, not balls
+  rellipse(s.x, s.y, s.r * elong, s.r * 0.92, s.ang - Math.PI / 2, C.crustHi, 1, C.crustDark);
   // toasted ridge on the outer curve
   const ox = s.x + Math.cos(s.ang) * s.r * 0.52, oy = s.y + Math.sin(s.ang) * s.r * 0.48;
   rellipse(ox, oy, s.r * 0.62, s.r * 0.34, s.ang - Math.PI / 2, C.crust, 0.85);
@@ -236,17 +255,10 @@ for (const i of order) {
   rellipse(hx, hy, s.r * 0.42, s.r * 0.20, s.ang - Math.PI / 2 - 0.5, C.flake, 0.8);
   // segment seams: dark crescent where this roll tucks under the next,
   // plus a pale flaky layer line just inside it
-  arc(s.x, s.y, s.r * 0.96, s.ang - 2.35, s.ang - 0.75, Math.max(5, s.r * 0.11), C.crustDeep, 0.65);
-  arc(s.x, s.y, s.r * 0.80, s.ang - 2.2, s.ang - 0.9, Math.max(3, s.r * 0.055), C.flake, 0.75);
-  arc(s.x, s.y, s.r * 0.96, s.ang + 0.75, s.ang + 2.35, Math.max(5, s.r * 0.11), C.crustDeep, 0.65);
-  arc(s.x, s.y, s.r * 0.80, s.ang + 0.9, s.ang + 2.2, Math.max(3, s.r * 0.055), C.flake, 0.75);
-}
-// pointed horn tips, curling up at both ends
-for (const [i, dir] of [[0, -1], [8, 1]] as [number, number][]) {
-  const s = segs[i];
-  const tx = s.x + dir * -Math.sin(s.ang) * -46, ty = s.y - 40;
-  poly([[s.x - 26, s.y + 16], [s.x + 26, s.y + 10], [tx, ty]], C.crust);
-  poly([[s.x - 14, s.y + 8], [s.x + 12, s.y + 4], [tx, ty]], C.crustHi);
+  arc(s.x, s.y, s.r * 0.96, s.ang - 2.35, s.ang - 0.75, Math.max(4, s.r * 0.085), C.crustDeep, 0.5);
+  arc(s.x, s.y, s.r * 0.80, s.ang - 2.2, s.ang - 0.9, Math.max(3, s.r * 0.05), C.flake, 0.7);
+  arc(s.x, s.y, s.r * 0.96, s.ang + 0.75, s.ang + 2.35, Math.max(4, s.r * 0.085), C.crustDeep, 0.5);
+  arc(s.x, s.y, s.r * 0.80, s.ang + 0.9, s.ang + 2.2, Math.max(3, s.r * 0.05), C.flake, 0.7);
 }
 // buttery sheen + a few loose flakes on top
 rellipse(700, 640, 120, 34, -0.25, [255, 226, 160], 0.5);
@@ -255,6 +267,11 @@ for (let i = 0; i < 26; i++) {
   ellipse(s.x + (rnd() - 0.5) * s.r, s.y - s.r * (0.3 + rnd() * 0.5),
           4 + rnd() * 7, 2.5 + rnd() * 3.5, C.flake, 0.85);
 }
+// a tiny victory flag already planted in the prize: claimed, not yet home
+line(868, 566, 862, 462, 6, [150, 104, 62]);
+poly([[862, 462], [924, 480], [864, 502]], C.red);
+poly([[862, 462], [924, 480], [863, 482]], [222, 84, 80]);
+circle(862, 460, 7, [240, 190, 84]);
 // crumbs + flour trail: where it has been dragged from
 for (let i = 0; i < 70; i++) {
   const t = rnd();
@@ -275,11 +292,11 @@ for (const off of [-16, 14]) {
   const by = horn.y + Math.sin(horn.ang - Math.PI / 2) * off;
   const pxn = Math.cos(horn.ang), pyn = Math.sin(horn.ang);
   bezier([bx - pxn * horn.r * 0.92, by - pyn * horn.r * 0.92],
-         [bx - pxn * horn.r * 0.25, by - pyn * horn.r * 0.25 - 10],
-         [bx + pxn * horn.r * 0.92, by + pyn * horn.r * 0.92], 13, C.rope);
+         [bx - Math.cos(horn.ang - Math.PI / 2) * 26, by - Math.sin(horn.ang - Math.PI / 2) * 26],
+         [bx + pxn * horn.r * 0.92, by + pyn * horn.r * 0.92], 12, C.rope);
   bezier([bx - pxn * horn.r * 0.92, by - pyn * horn.r * 0.92],
-         [bx - pxn * horn.r * 0.25, by - pyn * horn.r * 0.25 - 10],
-         [bx + pxn * horn.r * 0.92, by + pyn * horn.r * 0.92], 4.5, C.ropeDark, 0.65);
+         [bx - Math.cos(horn.ang - Math.PI / 2) * 26, by - Math.sin(horn.ang - Math.PI / 2) * 26],
+         [bx + pxn * horn.r * 0.92, by + pyn * horn.r * 0.92], 4, C.ropeDark, 0.55);
 }
 const knot: Pt = [horn.x - horn.r * 0.95, horn.y - 6];
 circle(knot[0], knot[1], 15, C.rope);
@@ -343,9 +360,8 @@ ellipse(204, 644, 22, 14, [248, 178, 158], 0.85); // blush of effort
 ellipse(304, 630, 20, 13, [248, 178, 158], 0.85);
 // muzzle + big gritted teeth, bared at the pastry
 ellipse(260, 640, 36, 28, C.belly);
-rrect(238, 646, 48, 26, 8, [255, 255, 252]);
-line(238, 659, 286, 659, 4, C.ink, 0.8);
-for (const tx of [250, 262, 274]) line(tx, 648, tx, 670, 3.5, C.ink, 0.65);
+rrect(240, 646, 44, 26, 9, [255, 255, 252]);
+line(242, 659, 282, 659, 4, C.ink, 0.8); // clenched grin, one seam only
 circle(284, 624, 8.5, C.pink); // nose, scrunched
 // squeezed-shut eyes + furious determined brows
 arc(220, 596, 17, Math.PI * 0.15, Math.PI * 0.95, 7.5, C.ink);
@@ -353,8 +369,8 @@ arc(288, 588, 16, Math.PI * 0.1, Math.PI * 0.9, 7.5, C.ink);
 line(196, 568, 236, 582, 9.5, C.ink);
 line(308, 562, 274, 576, 9.5, C.ink);
 // whiskers swept back, short and clear of the face
-for (const [wy, bend] of [[620, -12], [634, -2], [648, 9]] as [number, number][])
-  bezier([286, wy], [330, wy + bend], [366, wy + bend * 1.5], 3.5, [255, 252, 244], 0.85);
+for (const [wy, bend] of [[622, -9], [634, 0], [646, 8]] as [number, number][])
+  bezier([288, wy], [316, wy + bend], [338, wy + bend * 1.5], 2.6, [255, 252, 244], 0.45);
 // arms stretched to the rope, paws gripping
 line(344, 676, 388, 652, 26, C.fur);
 line(330, 700, 386, 664, 24, C.furDark);
