@@ -209,17 +209,17 @@ rellipse(940, 698, 84, 30, -0.32, [210, 196, 168], 0.0);
 
 // ---------- THE CROISSANT: enormous, golden, barely budging ----------
 // Spine: a smile-arc; fat centre low, horns curling up. Segments taper out.
-ellipse(724, 856, 300, 44, C.shadow, 0.38);
-const spineC: Pt = [724, 452], spineR = 268;
+ellipse(724, 856, 290, 40, C.shadow, 0.30);
+const spineC: Pt = [724, 438], spineR = 262;
 const segN = 9;
 const segs: { x: number; y: number; r: number; ang: number }[] = [];
 for (let i = 0; i < segN; i++) {
   const t = i / (segN - 1);                    // 0 = left horn, 1 = right horn
-  const ang = Math.PI * (0.86 - 0.72 * t);     // sweep through the bottom
+  const ang = Math.PI * (0.93 - 0.86 * t);     // horns curl up, sweep through the bottom
   const x = spineC[0] + spineR * Math.cos(ang);
   const y = spineC[1] + spineR * Math.sin(ang);
-  const fat = Math.sin(Math.PI * (0.08 + 0.84 * t));
-  segs.push({ x, y, r: 34 + 92 * Math.pow(fat, 1.25), ang });
+  const fat = Math.sin(Math.PI * (0.05 + 0.90 * t));
+  segs.push({ x, y, r: 26 + 98 * Math.pow(fat, 1.35), ang });
 }
 // dark underlay silhouette first so segments read as one pastry
 for (const s of segs) rellipse(s.x, s.y + 7, s.r * 1.02, s.r * 0.94, s.ang - Math.PI / 2, C.crustDeep);
@@ -234,8 +234,19 @@ for (const i of order) {
   // flaky highlight
   const hx = s.x - s.r * 0.30, hy = s.y - s.r * 0.42;
   rellipse(hx, hy, s.r * 0.42, s.r * 0.20, s.ang - Math.PI / 2 - 0.5, C.flake, 0.8);
-  // segment seam
-  arc(s.x, s.y, s.r * 0.97, s.ang - 2.2, s.ang - 0.9, Math.max(4, s.r * 0.09), C.crustDeep, 0.55);
+  // segment seams: dark crescent where this roll tucks under the next,
+  // plus a pale flaky layer line just inside it
+  arc(s.x, s.y, s.r * 0.96, s.ang - 2.35, s.ang - 0.75, Math.max(5, s.r * 0.11), C.crustDeep, 0.65);
+  arc(s.x, s.y, s.r * 0.80, s.ang - 2.2, s.ang - 0.9, Math.max(3, s.r * 0.055), C.flake, 0.75);
+  arc(s.x, s.y, s.r * 0.96, s.ang + 0.75, s.ang + 2.35, Math.max(5, s.r * 0.11), C.crustDeep, 0.65);
+  arc(s.x, s.y, s.r * 0.80, s.ang + 0.9, s.ang + 2.2, Math.max(3, s.r * 0.055), C.flake, 0.75);
+}
+// pointed horn tips, curling up at both ends
+for (const [i, dir] of [[0, -1], [8, 1]] as [number, number][]) {
+  const s = segs[i];
+  const tx = s.x + dir * -Math.sin(s.ang) * -46, ty = s.y - 40;
+  poly([[s.x - 26, s.y + 16], [s.x + 26, s.y + 10], [tx, ty]], C.crust);
+  poly([[s.x - 14, s.y + 8], [s.x + 12, s.y + 4], [tx, ty]], C.crustHi);
 }
 // buttery sheen + a few loose flakes on top
 rellipse(700, 640, 120, 34, -0.25, [255, 226, 160], 0.5);
@@ -257,16 +268,34 @@ for (let i = 0; i < 130; i++) { // flour dusting
 
 // ---------- rope: tied round the left horn, bar-taut ----------
 const horn = segs[1];
-ring(horn.x, horn.y, horn.r * 0.96, horn.r * 0.88, 13, C.rope);
-ring(horn.x, horn.y, horn.r * 0.96, horn.r * 0.88, 5, C.ropeDark, 0.7);
+// two wrap bands ACROSS the horn (perpendicular to its spine), not a ring
+// facing the viewer: they hug the pastry and pinch it slightly
+for (const off of [-16, 14]) {
+  const bx = horn.x + Math.cos(horn.ang - Math.PI / 2) * off;
+  const by = horn.y + Math.sin(horn.ang - Math.PI / 2) * off;
+  const pxn = Math.cos(horn.ang), pyn = Math.sin(horn.ang);
+  bezier([bx - pxn * horn.r * 0.92, by - pyn * horn.r * 0.92],
+         [bx - pxn * horn.r * 0.25, by - pyn * horn.r * 0.25 - 10],
+         [bx + pxn * horn.r * 0.92, by + pyn * horn.r * 0.92], 13, C.rope);
+  bezier([bx - pxn * horn.r * 0.92, by - pyn * horn.r * 0.92],
+         [bx - pxn * horn.r * 0.25, by - pyn * horn.r * 0.25 - 10],
+         [bx + pxn * horn.r * 0.92, by + pyn * horn.r * 0.92], 4.5, C.ropeDark, 0.65);
+}
+const knot: Pt = [horn.x - horn.r * 0.95, horn.y - 6];
+circle(knot[0], knot[1], 15, C.rope);
+circle(knot[0], knot[1], 15, C.ropeDark, 0.25);
+arc(knot[0], knot[1], 10, 0.4, 4.4, 4, C.ropeDark, 0.8);
 const pawGrip: Pt = [392, 648];
-line(horn.x - horn.r * 0.7, horn.y + 10, pawGrip[0], pawGrip[1], 11, C.rope);
-line(horn.x - horn.r * 0.7, horn.y + 10, pawGrip[0], pawGrip[1], 4, C.ropeDark, 0.65);
-for (let i = 1; i < 7; i++) { // rope twist ticks
-  const t = i / 7;
-  const rx = (horn.x - horn.r * 0.7) * (1 - t) + pawGrip[0] * t;
-  const ry = (horn.y + 10) * (1 - t) + pawGrip[1] * t;
-  line(rx - 5, ry - 7, rx + 5, ry + 7, 3.5, C.ropeDark, 0.8);
+// twin taut strands from knot to paws
+for (const dy of [-7, 8]) {
+  line(knot[0], knot[1] + dy * 0.4, pawGrip[0], pawGrip[1] + dy, 8.5, C.rope);
+  line(knot[0], knot[1] + dy * 0.4, pawGrip[0], pawGrip[1] + dy, 3, C.ropeDark, 0.6);
+}
+for (let i = 1; i < 6; i++) { // rope twist ticks
+  const t = i / 6;
+  const rx = knot[0] * (1 - t) + pawGrip[0] * t;
+  const ry = knot[1] * (1 - t) + pawGrip[1] * t;
+  line(rx - 4, ry - 9, rx + 4, ry + 9, 3.5, C.ropeDark, 0.8);
 }
 // strain vibration marks on the rope
 for (const [vx, vy] of [[452, 618], [478, 656], [430, 668]] as Pt[])
@@ -276,7 +305,7 @@ for (const [vx, vy] of [[452, 618], [478, 656], [430, 668]] as Pt[])
 // Local frame: origin at feet centre (318, 838), body tilted back (toward -x).
 ellipse(322, 846, 104, 20, C.shadow, 0.4);
 // skid marks + floury pawprints behind the feet
-for (const sy of [836, 856]) bezier([330, sy], [420, sy - 8], [500, sy + 2], 6, [255, 250, 238], 0.75);
+for (const sy of [840, 858]) bezier([352, sy], [420, sy - 6], [486, sy], 5, [255, 250, 238], 0.45);
 for (let i = 0; i < 6; i++)
   ellipse(368 + i * 34, 862 + (i % 2) * 14, 11, 6.5, [255, 250, 238], 0.8);
 // tail puff
@@ -287,45 +316,45 @@ rellipse(282, 838, 34, 15, -0.25, C.pink);
 rellipse(366, 846, 36, 15, 0.18, C.pink);
 for (const fx of [258, 272, 286]) line(fx, 828, fx - 4, 840, 4, C.ink, 0.5);
 for (const fx of [388, 400]) line(fx, 836, fx + 5, 848, 4, C.ink, 0.5);
-// legs straining
-line(296, 806, 286, 834, 30, C.fur);
-line(330, 812, 362, 842, 30, C.fur);
-// body: big round teardrop leaning back ~38 degrees
-rellipse(306, 716, 84, 104, 0.62, C.fur, 1, C.furDark);
-rellipse(330, 738, 56, 76, 0.62, C.belly);            // cream belly toward the rope
-rellipse(268, 660, 40, 62, 0.62, [244, 178, 110], 0.8); // lit back
+// legs straining, spread wide against the pull
+line(288, 800, 284, 834, 30, C.fur);
+line(322, 808, 362, 842, 30, C.fur);
+// body: big round teardrop leaning back hard, away from the rope
+rellipse(296, 714, 82, 106, 0.78, C.fur, 1, C.furDark);
+rellipse(322, 740, 54, 74, 0.78, C.belly);            // cream belly toward the rope
+rellipse(254, 652, 38, 62, 0.78, [244, 178, 110], 0.8); // lit back
 // head, thrown back, cheeks puffed to bursting
-circle(262, 596, 72, C.fur);
-ellipse(262, 596, 72, 72, C.fur, 0, C.furDark);
+circle(244, 592, 72, C.fur);
+ellipse(244, 592, 72, 72, C.fur, 0, C.furDark);
 // ears flattened back with effort
-rellipse(206, 548, 26, 20, -0.7, C.furDark);
-rellipse(208, 550, 15, 11, -0.7, C.pink);
-rellipse(292, 528, 24, 18, 0.5, C.furDark);
-rellipse(292, 530, 13, 10, 0.5, C.pink);
+rellipse(188, 544, 26, 20, -0.7, C.furDark);
+rellipse(190, 546, 15, 11, -0.7, C.pink);
+rellipse(274, 524, 24, 18, 0.5, C.furDark);
+rellipse(274, 526, 13, 10, 0.5, C.pink);
 // red headband + flying knot tails
-arc(262, 600, 70, Math.PI * 1.02, Math.PI * 1.98, 22, C.red);
-arc(262, 600, 70, Math.PI * 1.02, Math.PI * 1.98, 7, C.redDark, 0.8);
-bezier([196, 566], [150, 540], [118, 566], 15, C.red);
-bezier([198, 584], [156, 580], [130, 606], 13, C.redDark);
+arc(244, 596, 70, Math.PI * 1.02, Math.PI * 1.98, 22, C.red);
+arc(244, 596, 70, Math.PI * 1.02, Math.PI * 1.98, 7, C.redDark, 0.8);
+bezier([178, 562], [132, 536], [100, 562], 15, C.red);
+bezier([180, 580], [138, 576], [112, 602], 13, C.redDark);
 // puffed cheeks
-circle(238, 636, 40, C.belly);
-circle(306, 622, 36, C.belly);
-ellipse(222, 648, 22, 14, [248, 178, 158], 0.85); // blush of effort
-ellipse(322, 634, 20, 13, [248, 178, 158], 0.85);
-// muzzle + gritted teeth
-ellipse(276, 642, 34, 26, C.belly);
-rrect(258, 648, 38, 20, 7, [255, 255, 252]);
-line(258, 658, 296, 658, 3.5, C.ink, 0.75);
-for (const tx of [268, 278, 288]) line(tx, 650, tx, 666, 3, C.ink, 0.6);
-circle(300, 628, 8, C.pink); // nose, scrunched
+circle(220, 632, 40, C.belly);
+circle(288, 618, 36, C.belly);
+ellipse(204, 644, 22, 14, [248, 178, 158], 0.85); // blush of effort
+ellipse(304, 630, 20, 13, [248, 178, 158], 0.85);
+// muzzle + big gritted teeth, bared at the pastry
+ellipse(260, 640, 36, 28, C.belly);
+rrect(238, 646, 48, 26, 8, [255, 255, 252]);
+line(238, 659, 286, 659, 4, C.ink, 0.8);
+for (const tx of [250, 262, 274]) line(tx, 648, tx, 670, 3.5, C.ink, 0.65);
+circle(284, 624, 8.5, C.pink); // nose, scrunched
 // squeezed-shut eyes + furious determined brows
-arc(238, 600, 17, Math.PI * 0.15, Math.PI * 0.95, 7, C.ink);
-arc(306, 592, 16, Math.PI * 0.1, Math.PI * 0.9, 7, C.ink);
-line(214, 572, 254, 586, 9, C.ink);
-line(326, 566, 292, 580, 9, C.ink);
-// whiskers swept back
-for (const [wy, bend] of [[626, -14], [640, -4], [654, 8]] as [number, number][])
-  bezier([300, wy], [262, wy + bend], [214, wy + bend * 1.6], 3.5, [255, 252, 244], 0.9);
+arc(220, 596, 17, Math.PI * 0.15, Math.PI * 0.95, 7.5, C.ink);
+arc(288, 588, 16, Math.PI * 0.1, Math.PI * 0.9, 7.5, C.ink);
+line(196, 568, 236, 582, 9.5, C.ink);
+line(308, 562, 274, 576, 9.5, C.ink);
+// whiskers swept back, short and clear of the face
+for (const [wy, bend] of [[620, -12], [634, -2], [648, 9]] as [number, number][])
+  bezier([286, wy], [330, wy + bend], [366, wy + bend * 1.5], 3.5, [255, 252, 244], 0.85);
 // arms stretched to the rope, paws gripping
 line(344, 676, 388, 652, 26, C.fur);
 line(330, 700, 386, 664, 24, C.furDark);
@@ -338,9 +367,9 @@ for (const [sx, sy, sr, rot] of [[196, 500, 15, -0.6], [252, 472, 12, -0.2], [32
   rellipse(sx, sy, sr * 0.62, sr, rot, C.sweat);
   circle(sx - sr * 0.2, sy - sr * 0.35, sr * 0.24, [230, 246, 255]);
 }
-// effort motion arcs behind the body
-arc(300, 712, 150, Math.PI * 0.62, Math.PI * 1.08, 7, C.ink, 0.35);
-arc(300, 712, 182, Math.PI * 0.70, Math.PI * 1.02, 6, C.ink, 0.25);
+// short effort ticks behind the back, clear of the door
+for (const [tx, ty, ta] of [[196, 676, 0.5], [186, 716, 0.15], [196, 756, -0.25]] as [number, number, number][])
+  line(tx, ty, tx - 30 * Math.cos(ta), ty - 30 * Math.sin(ta), 6, C.ink, 0.4);
 
 // soft warm vignette to finish
 for (let y = 0; y < H; y += S) for (let x = 0; x < W; x += S) {
